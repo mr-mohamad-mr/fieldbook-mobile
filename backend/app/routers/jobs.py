@@ -1,0 +1,93 @@
+from datetime import datetime, timedelta
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..crud import apply_patch, get_owned, soft_delete
+from ..database import get_db
+from ..deps import current_user
+from ..models import Customer, Job, Service, User
+from ..pagination import PageParams, paginate
+from ..schemas import JobIn, JobOut, JobPatch, Page, StatusChangeIn
+from ..state_machine import InvalidTransition, JobStatus, ensure_transition
+
+router = APIRouter(prefix="/jobs", tags=["jobs"])
+
+
+@router.post("", response_model=JobOut, status_code=201)
+def create_job(body: JobIn, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    get_owned(db, Customer, body.customer_id, user)
+    service = get_owned(db, Service, body.service_id, user)
+    data = body.model_dump()
+    if data["ends_at"] is None:
+        data["ends_at"] = body.starts_at + timedelta(minutes=service.duration_minutes)
+    obj = Job(business_id=user.business_id, **data)
+    db.add(obj)
+    db.commit()
+    return obj
+
+
+@router.get("", response_model=Page[JobOut])
+def list_jobs(
+    status_filter: JobStatus | None = Query(None, alias="status"),
+    customer_id: str | None = None,
+    starts_from: datetime | None = Query(None, description="Jobs starting at or after (tz-aware)"),
+    starts_to: datetime | None = Query(None, description="Jobs starting before (tz-aware)"),
+    params: PageParams = Depends(),
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+):
+    stmt = select(Job).where(Job.business_id == user.business_id, Job.deleted_at.is_(None))
+    if status_filter:
+        stmt = stmt.where(Job.status == status_filter.value)
+    if customer_id:
+        stmt = stmt.where(Job.customer_id == customer_id)
+    if starts_from:
+        stmt = stmt.where(Job.starts_at >= starts_from)
+    if starts_to:
+        stmt = stmt.where(Job.starts_at < starts_to)
+    return paginate(db, stmt.order_by(Job.starts_at, Job.id), params)
+
+
+@router.get("/{job_id}", response_model=JobOut)
+def get_job(job_id: str, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    return get_owned(db, Job, job_id, user)
+
+
+@router.patch("/{job_id}", response_model=JobOut)
+def update_job(job_id: str, body: JobPatch, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    obj = get_owned(db, Job, job_id, user)
+    data = body.model_dump(exclude_unset=True)
+    if data.get("customer_id"):
+        get_owned(db, Customer, data["customer_id"], user)
+    if data.get("service_id"):
+        get_owned(db, Service, data["service_id"], user)
+    starts = data.get("starts_at", obj.starts_at)
+    ends = data.get("ends_at", obj.ends_at)
+    if "starts_at" in data and "ends_at" not in data:
+        ends = starts + (obj.ends_at - obj.starts_at)  # keep duration when only moving the start
+        data["ends_at"] = ends
+    if ends <= starts:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "ends_at must be after starts_at")
+    apply_patch(obj, data)
+    db.commit()
+    return obj
+
+
+@router.post("/{job_id}/status", response_model=JobOut)
+def change_status(job_id: str, body: StatusChangeIn, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    obj = get_owned(db, Job, job_id, user)
+    try:
+        ensure_transition(JobStatus(obj.status), body.status)
+    except InvalidTransition as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from None
+    apply_patch(obj, {"status": body.status.value})
+    db.commit()
+    return obj
+
+
+@router.delete("/{job_id}", status_code=204)
+def delete_job(job_id: str, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    soft_delete(db, get_owned(db, Job, job_id, user))
+    return Response(status_code=204)
