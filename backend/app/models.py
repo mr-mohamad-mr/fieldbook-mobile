@@ -1,7 +1,10 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime as _DateTime, ForeignKey, Index, Integer, String, Text
+from collections import defaultdict
+
+from sqlalchemy import JSON, BigInteger, DateTime as _DateTime, ForeignKey, Index, Integer, String, Text, event, select
+from sqlalchemy.orm import Session
 from sqlalchemy.types import TypeDecorator
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -44,6 +47,23 @@ class TimestampMixin:
     version: Mapped[int] = mapped_column(Integer, default=1)
 
 
+class SyncMixin:
+    """`seq` is a per-business, gap-free change counter stamped on every write (see `_assign_seq`).
+
+    The sync changes feed pages on it, so clients resume from an integer cursor instead of
+    relying on timestamps (which can tie or arrive out of order).
+    """
+
+    seq: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0", index=True)
+
+
+class SyncCounter(Base):
+    __tablename__ = "sync_counters"
+
+    business_id: Mapped[str] = mapped_column(ForeignKey("businesses.id"), primary_key=True)
+    value: Mapped[int] = mapped_column(BigInteger, default=0)
+
+
 class Business(Base, TimestampMixin):
     __tablename__ = "businesses"
 
@@ -66,7 +86,7 @@ class User(Base, TimestampMixin):
     business: Mapped[Business] = relationship(back_populates="users")
 
 
-class Customer(Base, TimestampMixin):
+class Customer(Base, TimestampMixin, SyncMixin):
     __tablename__ = "customers"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
@@ -78,7 +98,7 @@ class Customer(Base, TimestampMixin):
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
-class Service(Base, TimestampMixin):
+class Service(Base, TimestampMixin, SyncMixin):
     __tablename__ = "services"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
@@ -89,7 +109,7 @@ class Service(Base, TimestampMixin):
     price_cents: Mapped[int] = mapped_column(Integer, default=0)
 
 
-class Job(Base, TimestampMixin):
+class Job(Base, TimestampMixin, SyncMixin):
     __tablename__ = "jobs"
     __table_args__ = (Index("ix_jobs_business_start", "business_id", "starts_at"),)
 
@@ -106,3 +126,64 @@ class Job(Base, TimestampMixin):
 
     customer: Mapped[Customer] = relationship()
     service: Mapped[Service] = relationship()
+
+
+class IdempotencyRecord(Base):
+    """Stored outcome of a sync mutation so a retried push replays instead of re-applying."""
+
+    __tablename__ = "idempotency_records"
+
+    business_id: Mapped[str] = mapped_column(ForeignKey("businesses.id"), primary_key=True)
+    key: Mapped[str] = mapped_column(String(128), primary_key=True)
+    request_hash: Mapped[str] = mapped_column(String(64))
+    result: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), default=utcnow)
+
+
+class SyncConflict(Base):
+    """Audit trail of every conflict the sync engine resolved or refused."""
+
+    __tablename__ = "sync_conflicts"
+    __table_args__ = (Index("ix_sync_conflicts_business_created", "business_id", "created_at"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    business_id: Mapped[str] = mapped_column(ForeignKey("businesses.id"), index=True)
+    entity: Mapped[str] = mapped_column(String(20))
+    entity_id: Mapped[str] = mapped_column(String(36), index=True)
+    idempotency_key: Mapped[str] = mapped_column(String(128))
+    resolution: Mapped[str] = mapped_column(String(20))  # client_wins | server_wins
+    reason: Mapped[str] = mapped_column(String(40))
+    fields: Mapped[list] = mapped_column(JSON)
+    base_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    server_version: Mapped[int] = mapped_column(Integer)
+    client_updated_at: Mapped[datetime | None] = mapped_column(DateTime(), nullable=True)
+    client_data: Mapped[dict] = mapped_column(JSON)
+    server_data: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), default=utcnow)
+
+
+@event.listens_for(Session, "before_flush")
+def _assign_seq(session: Session, flush_context, instances) -> None:
+    """Stamp every new or modified syncable row with the next per-business sequence number.
+
+    The counter row is read FOR UPDATE (a no-op on SQLite, which serialises writers anyway), so on
+    PostgreSQL concurrent writers of one business queue up and `seq` is committed in order. A
+    reader that has seen seq N can therefore never miss a lower one that commits later.
+    """
+    targets = [o for o in session.new if isinstance(o, SyncMixin)]
+    targets += [o for o in session.dirty if isinstance(o, SyncMixin) and session.is_modified(o)]
+    if not targets:
+        return
+    by_business: dict[str, list] = defaultdict(list)
+    for obj in targets:
+        by_business[obj.business_id].append(obj)
+    for business_id, objs in by_business.items():
+        counter = session.execute(
+            select(SyncCounter).where(SyncCounter.business_id == business_id).with_for_update()
+        ).scalar_one_or_none()
+        if counter is None:
+            counter = SyncCounter(business_id=business_id, value=0)
+            session.add(counter)
+        for obj in objs:
+            counter.value += 1
+            obj.seq = counter.value

@@ -9,19 +9,39 @@ from ..database import get_db
 from ..deps import current_user
 from ..models import Customer, Job, Service, User
 from ..pagination import PageParams, paginate
+from ..scheduling import find_overlaps, normalize_job_patch
 from ..schemas import JobIn, JobOut, JobPatch, Page, StatusChangeIn
 from ..state_machine import InvalidTransition, JobStatus, ensure_transition
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 
+def _reject_overlap(db, user, starts, ends, exclude_id):
+    clashes = find_overlaps(db, user.business_id, starts, ends, exclude_id)
+    if clashes:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail={
+                "message": "The time slot overlaps another job",
+                "conflicting_job_ids": [j.id for j in clashes],
+            },
+        )
+
+
 @router.post("", response_model=JobOut, status_code=201)
-def create_job(body: JobIn, db: Session = Depends(get_db), user: User = Depends(current_user)):
+def create_job(
+    body: JobIn,
+    allow_overlap: bool = Query(False, description="Book even if the slot overlaps another active job"),
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+):
     get_owned(db, Customer, body.customer_id, user)
     service = get_owned(db, Service, body.service_id, user)
     data = body.model_dump()
     if data["ends_at"] is None:
         data["ends_at"] = body.starts_at + timedelta(minutes=service.duration_minutes)
+    if not allow_overlap:
+        _reject_overlap(db, user, data["starts_at"], data["ends_at"], None)
     obj = Job(business_id=user.business_id, **data)
     db.add(obj)
     db.commit()
@@ -56,20 +76,25 @@ def get_job(job_id: str, db: Session = Depends(get_db), user: User = Depends(cur
 
 
 @router.patch("/{job_id}", response_model=JobOut)
-def update_job(job_id: str, body: JobPatch, db: Session = Depends(get_db), user: User = Depends(current_user)):
+def update_job(
+    job_id: str,
+    body: JobPatch,
+    allow_overlap: bool = Query(False, description="Save even if the new slot overlaps another active job"),
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+):
     obj = get_owned(db, Job, job_id, user)
     data = body.model_dump(exclude_unset=True)
     if data.get("customer_id"):
         get_owned(db, Customer, data["customer_id"], user)
     if data.get("service_id"):
         get_owned(db, Service, data["service_id"], user)
-    starts = data.get("starts_at", obj.starts_at)
-    ends = data.get("ends_at", obj.ends_at)
-    if "starts_at" in data and "ends_at" not in data:
-        ends = starts + (obj.ends_at - obj.starts_at)  # keep duration when only moving the start
-        data["ends_at"] = ends
-    if ends <= starts:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "ends_at must be after starts_at")
+    try:
+        data = normalize_job_patch(obj, data)
+    except ValueError as e:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(e)) from None
+    if not allow_overlap and ({"starts_at", "ends_at"} & data.keys()) and obj.status != JobStatus.cancelled.value:
+        _reject_overlap(db, user, data.get("starts_at", obj.starts_at), data.get("ends_at", obj.ends_at), obj.id)
     apply_patch(obj, data)
     db.commit()
     return obj
