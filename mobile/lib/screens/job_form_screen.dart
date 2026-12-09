@@ -64,7 +64,7 @@ class _JobFormScreenState extends ConsumerState<JobFormScreen> {
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
-    if (d != null)
+    if (d != null) {
       setState(
         () => _start = DateTime(
           d.year,
@@ -74,6 +74,7 @@ class _JobFormScreenState extends ConsumerState<JobFormScreen> {
           _start.minute,
         ),
       );
+    }
   }
 
   Future<void> _pickTime() async {
@@ -81,7 +82,7 @@ class _JobFormScreenState extends ConsumerState<JobFormScreen> {
       context: context,
       initialTime: TimeOfDay.fromDateTime(_start),
     );
-    if (t != null)
+    if (t != null) {
       setState(
         () => _start = DateTime(
           _start.year,
@@ -91,6 +92,7 @@ class _JobFormScreenState extends ConsumerState<JobFormScreen> {
           t.minute,
         ),
       );
+    }
   }
 
   void _save({bool allowOverlap = false}) {

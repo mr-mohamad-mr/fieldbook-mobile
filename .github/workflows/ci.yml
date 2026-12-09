@@ -85,5 +85,6 @@ jobs:
       - working-directory: mobile
         run: |
           flutter pub get
-          flutter analyze
+          # Warnings and errors fail the build; infos (e.g. SDK deprecation notices) do not.
+          flutter analyze --no-fatal-infos
           flutter test

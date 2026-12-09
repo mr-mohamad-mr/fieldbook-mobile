@@ -148,8 +148,9 @@ class JobDetailScreen extends ConsumerWidget {
         ],
       ),
     );
-    if (ok == true)
+    if (ok == true) {
       ref.write((r) => r.changeStatus(job.id, JobStatus.cancelled));
+    }
   }
 
   Future<void> _confirmDelete(

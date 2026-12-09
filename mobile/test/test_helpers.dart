@@ -82,13 +82,13 @@ class TestEnv {
 
   /// A customer, a service and a job tomorrow at 09:00 local time.
   ({Customer customer, Service service}) seedBasics() {
-    final c = const Customer(
+    const c = Customer(
       id: 'c1',
       name: 'Ann Lee',
       phone: '555-0100',
       version: 1,
     );
-    final s = const Service(
+    const s = Service(
       id: 's1',
       name: 'Deep clean',
       durationMinutes: 90,

@@ -75,8 +75,9 @@ class CalendarScreen extends ConsumerWidget {
                         firstDate: DateTime(2020),
                         lastDate: DateTime(2100),
                       );
-                      if (d != null)
+                      if (d != null) {
                         ref.read(selectedDayProvider.notifier).set(d);
+                      }
                     },
                     child: Text(
                       formatDayLong(day),

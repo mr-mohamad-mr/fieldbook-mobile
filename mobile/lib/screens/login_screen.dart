@@ -129,8 +129,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       decoration: const InputDecoration(labelText: 'Password'),
                       validator: (v) {
                         if ((v ?? '').isEmpty) return 'Password is required';
-                        if (_register && v!.length < 8)
+                        if (_register && v!.length < 8) {
                           return 'Use at least 8 characters';
+                        }
                         return null;
                       },
                     ),

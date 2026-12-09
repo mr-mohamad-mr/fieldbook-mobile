@@ -55,8 +55,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           PopupMenuButton<String>(
             key: const ValueKey('menu'),
             onSelected: (v) async {
-              if (v == 'sync')
+              if (v == 'sync') {
                 await ref.read(syncControllerProvider.notifier).sync();
+              }
               if (v == 'signout') await _confirmSignOut();
             },
             itemBuilder: (_) => const [
