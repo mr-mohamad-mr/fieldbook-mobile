@@ -162,6 +162,7 @@ class CalendarScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: null,
         key: const ValueKey('add-job'),
         tooltip: 'New job',
         onPressed: () => Navigator.of(context).push(

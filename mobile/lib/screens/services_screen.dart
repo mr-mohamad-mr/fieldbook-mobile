@@ -51,6 +51,7 @@ class ServicesScreen extends ConsumerWidget {
               },
             ),
       floatingActionButton: FloatingActionButton(
+        heroTag: null,
         key: const ValueKey('add-service'),
         tooltip: 'New service',
         onPressed: () => _edit(context, ref, null),

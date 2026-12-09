@@ -10,6 +10,9 @@ class FakeApi implements SyncApi {
   final List<Map<String, dynamic>> received = [];
   final Map<String, int> _versions = {};
 
+  /// Server copy of a row the test seeded straight into the local database.
+  Map<String, dynamic>? Function(String entity, String id)? seedRecord;
+
   @override
   Future<PushResponse> push(List<Map<String, dynamic>> mutations) async {
     if (offline) throw NetworkError('offline');
@@ -45,7 +48,9 @@ class FakeApi implements SyncApi {
     final d = (m['data'] as Map).cast<String, dynamic>();
     final rec = _records.putIfAbsent(
       id,
-      () => {if (m['entity'] == 'job') 'status': 'scheduled'},
+      () =>
+          seedRecord?.call(m['entity'] as String, id) ??
+          {if (m['entity'] == 'job') 'status': 'scheduled'},
     );
     rec
       ..addAll(d)
@@ -65,7 +70,14 @@ class TestEnv {
   TestEnv({String? token = 'tok'})
     : db = LocalDb.inMemory(),
       api = FakeApi(),
-      store = MemorySessionStore(token: token);
+      store = MemorySessionStore(token: token) {
+    api.seedRecord = (entity, id) {
+      if (entity != 'job') return null;
+      final j = db.job(id);
+      if (j == null) return null;
+      return {'status': j.status.wire, 'version': j.version, ...j.toData()};
+    };
+  }
 
   final LocalDb db;
   final FakeApi api;

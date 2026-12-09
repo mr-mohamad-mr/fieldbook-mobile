@@ -94,6 +94,7 @@ class CustomersScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: null,
         key: const ValueKey('add-customer'),
         tooltip: 'New customer',
         onPressed: () => Navigator.of(context).push(
