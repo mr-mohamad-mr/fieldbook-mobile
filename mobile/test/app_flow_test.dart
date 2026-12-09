@@ -149,6 +149,8 @@ void main() {
       expect(find.byKey(const ValueKey('pending-label')), findsOneWidget);
       expect(env.db.outboxCount(), 1);
       env.api.offline = false;
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('sync-banner')));
       await tester.pumpAndSettle();
       expect(env.db.outboxCount(), 0);
