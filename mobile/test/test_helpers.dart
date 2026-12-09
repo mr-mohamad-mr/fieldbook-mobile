@@ -1,0 +1,118 @@
+import 'package:fieldbook_core/fieldbook_core.dart';
+import 'package:fieldbook_mobile/app.dart';
+import 'package:fieldbook_mobile/state/providers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Accepts every mutation and echoes it back as the server record. Optionally offline.
+class FakeApi implements SyncApi {
+  bool offline = false;
+  final List<Map<String, dynamic>> received = [];
+  final Map<String, int> _versions = {};
+
+  @override
+  Future<PushResponse> push(List<Map<String, dynamic>> mutations) async {
+    if (offline) throw NetworkError('offline');
+    final results = <MutationResult>[];
+    for (final m in mutations) {
+      received.add(m);
+      final id = m['id'] as String;
+      final v = (_versions[id] ?? 0) + 1;
+      _versions[id] = v;
+      results.add(
+        MutationResult(
+          idempotencyKey: m['idempotency_key'] as String,
+          status: 'applied',
+          record: SyncRecord(
+            entity: m['entity'] as String,
+            id: id,
+            seq: received.length,
+            version: v,
+            deletedAt: m['op'] == 'delete' ? DateTime.utc(2026) : null,
+            data: m['op'] == 'delete' ? null : _data(m, v),
+          ),
+        ),
+      );
+    }
+    return PushResponse(results, received.length);
+  }
+
+  Map<String, dynamic> _data(Map<String, dynamic> m, int v) {
+    final d = (m['data'] as Map).cast<String, dynamic>();
+    return {
+      'id': m['id'],
+      'version': v,
+      if (m['entity'] == 'job') ...{
+        'status': 'scheduled',
+        'customer_id': d['customer_id'],
+        'service_id': d['service_id'],
+      },
+      ...d,
+    };
+  }
+
+  @override
+  Future<ChangesResponse> changes(int since, {int limit = 200}) async {
+    if (offline) throw NetworkError('offline');
+    return ChangesResponse(const [], since, false);
+  }
+}
+
+class TestEnv {
+  TestEnv({String? token = 'tok'})
+    : db = LocalDb.inMemory(),
+      api = FakeApi(),
+      store = MemorySessionStore(token: token);
+
+  final LocalDb db;
+  final FakeApi api;
+  final MemorySessionStore store;
+
+  List<Override> get overrides => [
+    dbProvider.overrideWithValue(db),
+    sessionStoreProvider.overrideWithValue(store),
+    syncApiProvider.overrideWithValue(api),
+    syncIntervalProvider.overrideWithValue(null),
+  ];
+
+  Widget app() =>
+      ProviderScope(overrides: overrides, child: const FieldBookApp());
+
+  ProviderContainer container() => ProviderContainer(overrides: overrides);
+
+  /// A customer, a service and a job tomorrow at 09:00 local time.
+  ({Customer customer, Service service}) seedBasics() {
+    final c = const Customer(
+      id: 'c1',
+      name: 'Ann Lee',
+      phone: '555-0100',
+      version: 1,
+    );
+    final s = const Service(
+      id: 's1',
+      name: 'Deep clean',
+      durationMinutes: 90,
+      priceCents: 12000,
+      version: 1,
+    );
+    db.putCustomer(c);
+    db.putService(s);
+    return (customer: c, service: s);
+  }
+
+  Job seedJobToday({JobStatus status = JobStatus.scheduled, int hour = 9}) {
+    final n = DateTime.now();
+    final start = DateTime(n.year, n.month, n.day, hour).toUtc();
+    final j = Job(
+      id: 'j1',
+      customerId: 'c1',
+      serviceId: 's1',
+      status: status,
+      startsAt: start,
+      endsAt: start.add(const Duration(minutes: 90)),
+      version: 1,
+    );
+    db.putJob(j);
+    return j;
+  }
+}

@@ -4,7 +4,7 @@
 |---|-------|--------|------|-------|
 | 1 | Architecture + backend core (FastAPI, SQLAlchemy 2, Alembic, JWT, CRUD, pagination, job state machine) | done | 2026-12-07 | pytest: 60 passed, 0 failed |
 | 2 | Offline sync engine + calendar conflict check | done | 2026-12-08 | pytest: 181 passed, 0 failed (60 from stage 1 + 121 new) |
-| 3 | Flutter frontend | todo | | |
+| 3 | Flutter frontend (Riverpod UI + pure-Dart offline core) | done | 2026-12-09 | core: dart test 120 passed + 5 live-backend integration passed (125, 0 failed); backend pytest 181 passed; Flutter app tests written (41) but NOT run: flutter analyze/test pending CI |
 | 4 | Full tests, seed, Docker, README, CI, MIT, publish | todo | | |
 
 ## Stage 1 notes
@@ -22,3 +22,12 @@
 - Calendar: half-open overlap check (cancelled/deleted jobs free the slot). REST create/update returns 409 with `conflicting_job_ids` unless `?allow_overlap=true`; sync accepts offline overlaps but reports them in `overlaps`. Extra endpoints: `/calendar/conflicts`, `/calendar/agenda` (business timezone), `/calendar/free-slots`.
 - Alembic 0002 adds seq/sync tables and backfills seq for existing rows; `alembic check` clean; migration tests run upgrade, downgrade and backfill on a temp SQLite file.
 - New tests by file: scheduling 19, calendar API 20, sync seq 6, sync changes 13, sync push 60, migrations 3 (121 total).
+
+## Stage 3 notes
+- Flutter SDK: the official tarball downloaded but is x86_64 and this sandbox is aarch64 (no arm64 Flutter build exists), so `flutter` cannot run here. Dart SDK (arm64) does run.
+- Because of that the data layer lives in `mobile/packages/fieldbook_core` (pure Dart, `sqlite3` FFI): LocalDb (customers/services/jobs/outbox/cursor/conflict log), Repository (local-first writes, outbox folding, field-level update patches, overlap guard, state machine), SyncEngine (batched push, idempotent, rebase, pull with tombstones, cursor_ahead full resync, rejected -> refresh), HttpSyncApi/AuthApi, calendar maths. Fully verified here: `dart analyze` clean, `dart test` 120 passed (+5 integration tests skipped without a URL), and with FIELDBOOK_API_URL pointing at the real uvicorn backend 125 passed.
+- Integration run found real semantics worth documenting: the server's last-write-wins is per mutation (client edit time vs server updated_at), so an edit older than the server copy loses whole; client sends only changed fields so newer edits merge.
+- Flutter app (`mobile/lib`, Riverpod 2 Notifier API, calendar/customers/services/job detail/status flow/conflicts/login screens) and 41 tests (17 app flow, 9 format, 6 login, 9 providers) are written; `dart format` parses every file, format tests (9) were run in pure Dart. `flutter analyze`/`flutter test` have NOT been run: they run in GitHub Actions after the repo exists (stage 4 CI). Expect to fix small analyzer/test issues there.
+- Platform folders (android/ios) not generated yet: README says `flutter create --platforms=android,ios .`; stage 4 should do this in CI/README.
+- Sandbox tips: Dart at /workspace/sdk/dart-sdk/bin; `export PUB_CACHE=/workspace/sdk/pub LD_LIBRARY_PATH=/workspace/sdk/lib` (libsqlite3.so symlink); NO_PROXY=127.0.0.1 for local backend; backend venv needed `pip install uvicorn`.
+- Stage 4 TODO: seed script, Dockerfile + compose, root README, CI (pytest; core dart test with `sudo apt-get install libsqlite3-dev`; flutter analyze/test), MIT licence, then publish.
