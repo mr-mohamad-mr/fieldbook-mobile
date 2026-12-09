@@ -84,7 +84,7 @@ On first launch enter your backend URL (an Android emulator reaches the host at 
 | Dart core | `cd mobile/packages/fieldbook_core && dart test` | 120 (+5 live-backend integration with `FIELDBOOK_API_URL`) |
 | Flutter app | `cd mobile && flutter test` | 41 |
 
-The Flutter app tests and `flutter analyze` run in GitHub Actions (the author's development sandbox could not run the Flutter SDK), so the CI badge above is the source of truth for them.
+All four CI jobs (backend, Docker, Dart core against a live backend, Flutter analyze and test) pass on GitHub Actions. The Flutter SDK does not run on the author's ARM development sandbox, so CI is where the Flutter app is verified.
 
 ## Licence
 

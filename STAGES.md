@@ -5,7 +5,7 @@
 | 1 | Architecture + backend core (FastAPI, SQLAlchemy 2, Alembic, JWT, CRUD, pagination, job state machine) | done | 2026-12-07 | pytest: 60 passed, 0 failed |
 | 2 | Offline sync engine + calendar conflict check | done | 2026-12-08 | pytest: 181 passed, 0 failed (60 from stage 1 + 121 new) |
 | 3 | Flutter frontend (Riverpod UI + pure-Dart offline core) | done | 2026-12-09 | core: dart test 120 passed + 5 live-backend integration passed (125, 0 failed); backend pytest 181 passed; Flutter app tests written (41) but NOT run: flutter analyze/test pending CI |
-| 4 | Full tests, seed, Docker, README, CI, MIT, publish | todo | | |
+| 4 | Full tests, seed, Docker, README, CI, MIT, publish | done | 2026-12-09 | backend pytest 187 passed (181 + 6 seed); Dart core 125 passed (120 + 5 live-backend); Flutter 41 passed in GitHub Actions; all 4 CI jobs green; published https://github.com/mr-mohamad-mr/fieldbook-mobile |
 
 ## Stage 1 notes
 - backend/app: config, database, models (UUID ids, version, updated_at, soft delete on all tables), state_machine, security (bcrypt + PyJWT), routers auth/customers/services/jobs.
@@ -31,3 +31,9 @@
 - Platform folders (android/ios) not generated yet: README says `flutter create --platforms=android,ios .`; stage 4 should do this in CI/README.
 - Sandbox tips: Dart at /workspace/sdk/dart-sdk/bin; `export PUB_CACHE=/workspace/sdk/pub LD_LIBRARY_PATH=/workspace/sdk/lib` (libsqlite3.so symlink); NO_PROXY=127.0.0.1 for local backend; backend venv needed `pip install uvicorn`.
 - Stage 4 TODO: seed script, Dockerfile + compose, root README, CI (pytest; core dart test with `sudo apt-get install libsqlite3-dev`; flutter analyze/test), MIT licence, then publish.
+
+## Stage 4 notes
+- Added app/seed.py (`python -m app.seed [--reset]`), Dockerfile + entrypoint (migrate, optional seed), docker-compose.yml, CI (backend, docker, core, flutter), MIT, README.
+- First CI run found real issues in the unverified Flutter code (unused import, braces lints, duplicate FAB hero tags, test fake server echoing partial records, a test tapping a covered banner); all fixed. `flutter analyze --no-fatal-infos` is used because the newest Flutter emits an SDK deprecation info on material.dart.
+- Docker image built and answered /health in CI (no Docker in the sandbox).
+- Topics set via browser (API app lacks permission); repo created via browser too.
