@@ -37,18 +37,21 @@ class FakeApi implements SyncApi {
     return PushResponse(results, received.length);
   }
 
+  /// Full server-side copy per id, so patch-style updates and status changes echo complete records.
+  final Map<String, Map<String, dynamic>> _records = {};
+
   Map<String, dynamic> _data(Map<String, dynamic> m, int v) {
+    final id = m['id'] as String;
     final d = (m['data'] as Map).cast<String, dynamic>();
-    return {
-      'id': m['id'],
-      'version': v,
-      if (m['entity'] == 'job') ...{
-        'status': 'scheduled',
-        'customer_id': d['customer_id'],
-        'service_id': d['service_id'],
-      },
-      ...d,
-    };
+    final rec = _records.putIfAbsent(
+      id,
+      () => {if (m['entity'] == 'job') 'status': 'scheduled'},
+    );
+    rec
+      ..addAll(d)
+      ..['id'] = id
+      ..['version'] = v;
+    return Map<String, dynamic>.from(rec);
   }
 
   @override
