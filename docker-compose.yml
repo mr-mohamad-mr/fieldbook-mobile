@@ -1,0 +1,15 @@
+services:
+  api:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      # Set a real secret for anything beyond a local demo:  FIELDBOOK_SECRET_KEY=$(openssl rand -hex 32)
+      FIELDBOOK_SECRET_KEY: ${FIELDBOOK_SECRET_KEY:?set FIELDBOOK_SECRET_KEY, e.g. export FIELDBOOK_SECRET_KEY=$(openssl rand -hex 32)}
+      FIELDBOOK_SEED_DEMO: ${FIELDBOOK_SEED_DEMO:-0}
+    volumes:
+      - fieldbook-data:/data
+    restart: unless-stopped
+
+volumes:
+  fieldbook-data:
