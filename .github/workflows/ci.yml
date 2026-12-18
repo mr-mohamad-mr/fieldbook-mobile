@@ -5,6 +5,14 @@ on:
     branches: [main]
   pull_request:
 
+# A newer push to the same branch or PR supersedes the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   backend:
     name: Backend (pytest)
@@ -20,7 +28,20 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - run: python -m pytest -q
+      - name: Tests with coverage
+        run: python -m pytest -q --cov=app --cov-branch --cov-report=term --cov-report=xml
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f .coverage ]; then
+            { echo "### Backend coverage"; echo; python -m coverage report --format=markdown; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-coverage
+          path: backend/coverage.xml
+          if-no-files-found: ignore
       - name: Migrations match the models
         env:
           FIELDBOOK_DATABASE_URL: sqlite:///./ci.db
@@ -53,6 +74,11 @@ jobs:
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: stable
+      - uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-core-${{ runner.os }}-${{ hashFiles('mobile/packages/fieldbook_core/pubspec.yaml') }}
+          restore-keys: pub-core-${{ runner.os }}-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -70,7 +96,21 @@ jobs:
         run: |
           dart pub get
           dart analyze --fatal-infos
-          FIELDBOOK_API_URL=http://127.0.0.1:8000 dart test
+          # Unit + live-backend tests, with line coverage written to coverage/lcov.info.
+          FIELDBOOK_API_URL=http://127.0.0.1:8000 dart run coverage:test_with_coverage
+      - name: Coverage summary
+        if: always()
+        run: |
+          f=mobile/packages/fieldbook_core/coverage/lcov.info
+          if [ -f "$f" ]; then
+            python3 .github/scripts/lcov_summary.py "$f" "Dart core coverage" --strip "fieldbook_core/" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dart-core-coverage
+          path: mobile/packages/fieldbook_core/coverage/lcov.info
+          if-no-files-found: ignore
 
   flutter:
     name: Flutter app (analyze, test)
@@ -87,4 +127,17 @@ jobs:
           flutter pub get
           # Warnings and errors fail the build; infos (e.g. SDK deprecation notices) do not.
           flutter analyze --no-fatal-infos
-          flutter test
+          flutter test --coverage
+      - name: Coverage summary
+        if: always()
+        run: |
+          f=mobile/coverage/lcov.info
+          if [ -f "$f" ]; then
+            python3 .github/scripts/lcov_summary.py "$f" "Flutter app coverage" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flutter-coverage
+          path: mobile/coverage/lcov.info
+          if-no-files-found: ignore
