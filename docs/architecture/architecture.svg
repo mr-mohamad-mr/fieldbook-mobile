@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 860" width="1040" height="860" data-generator="fireworks-tech-graph" data-schema-version="1" data-text-metrics="heuristic-v1" data-style-id="1" data-visual-theme="Flat Icon" data-diagram-type="architecture" data-motion-scene="" data-semantic-profile="generic" data-semantic-valid="true" data-quality-profile="standard" data-max-bends-per-edge="12" data-max-total-bends="100" data-max-route-stretch="5.0" data-max-bridged-crossings="8" data-min-node-gap="0.0" data-min-container-gutter="0.0" data-min-label-clearance="2.0" data-min-segment-length="0.0"><style id="fieldbook-flow-motion">
+/* Marching dashes show which way data moves. Added after rendering; respects reduced-motion. */
+path[data-graph-role="edge"]{stroke-dasharray:9 6;animation:fb-flow 1.1s linear infinite}
+@keyframes fb-flow{to{stroke-dashoffset:-15}}
+@media (prefers-reduced-motion: reduce){path[data-graph-role="edge"]{animation:none;stroke-dasharray:none}}
+</style>
+  <defs>
+    <marker id="arrowA" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowB" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+    </marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowE" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f97316"/>
+    </marker>
+    <marker id="arrowF" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowG" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/>
+    </marker>
+    <marker id="arrowH" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#6b7280"/>
+    </marker>
+    <filter id="shadowSoft" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="shadowGlass" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#020617" flood-opacity="0.28"/>
+    </filter>
+    <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Microsoft JhengHei', 'SimHei', sans-serif; }
+    .title { font-size: 30px; font-weight: 700; fill: #111827; }
+    .subtitle { font-size: 14px; font-weight: 500; fill: #6b7280; }
+    .section { font-size: 13px; font-weight: 700; fill: #2563eb; letter-spacing: 1.4px; }
+    .section-sub { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .node-title { font-weight: 700; fill: #111827; }
+    .node-sub { font-weight: 500; fill: #6b7280; }
+    .node-type { font-size: 12px; font-weight: 700; fill: #64748b; letter-spacing: 0.08em; }
+    .arrow-label { font-size: 12px; font-weight: 600; fill: #6b7280; }
+    .legend { font-size: 12px; font-weight: 500; fill: #6b7280; }
+    .footnote { font-size: 12px; font-weight: 500; fill: #64748b; }
+    .metric-label { font-size: 8.5px; font-weight: 700; fill: #64748b; text-transform: uppercase; }
+    .metric-value { font-size: 9.5px; font-weight: 700; fill: #111827; }
+    </style>
+  </defs>
+  <rect data-graph-role="background" width="1040.0" height="860.0" fill="#ffffff"/>
+  <text x="520.0" y="56" text-anchor="middle" class="title">FieldBook Mobile: offline-first sync</text>
+  <text x="520.0" y="82" text-anchor="middle" class="subtitle">every write lands locally first; the outbox syncs when the network is back</text>
+  <g id="device" data-graph-role="container" data-container-id="device" data-semantic-role="boundary" data-graph-bounds="40,110,1000,410">
+  <rect data-graph-role="container" x="40.0" y="110.0" width="960.0" height="300.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="58.0" y="134.0" class="section">PHONE (WORKS OFFLINE)</text>
+    <rect id="device-header" data-graph-role="reserved" data-reserved-kind="container-header" x="48" y="116" width="182.36" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="server" data-graph-role="container" data-container-id="server" data-semantic-role="boundary" data-graph-bounds="40,470,1000,740">
+  <rect data-graph-role="container" x="40.0" y="470.0" width="960.0" height="270.0" rx="16.0" fill="none" stroke="#dbe5f1" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="58.0" y="494.0" class="section">FASTAPI BACKEND</text>
+    <rect id="server-header" data-graph-role="reserved" data-reserved-kind="container-header" x="48" y="476" width="136.86" height="30" fill="none" stroke="none"/>
+  </g>
+  <path id="edit" data-graph-role="edge" data-edge-id="edit" data-source="ui" data-target="repo" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 270,190 L 330,190" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="write" data-graph-role="edge" data-edge-id="write" data-source="repo" data-target="localdb" data-edge-kind="flow" data-topic-id="" data-flow="write" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 420,220 L 420,300" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowB)"/>
+  <path id="enqueue" data-graph-role="edge" data-edge-id="enqueue" data-source="repo" data-target="outbox" data-edge-kind="flow" data-topic-id="" data-flow="write" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="1" data-route-stretch="1.0" data-bridges="" d="M 510,190 L 720,190 L 720,300" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowB)"/>
+  <path id="drain" data-graph-role="edge" data-edge-id="drain" data-source="outbox" data-target="engine" data-edge-kind="flow" data-topic-id="" data-flow="data" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="1" data-route-stretch="1.0" data-bridges="" d="M 820,335 L 860,335 L 860,220" fill="none" stroke="#f97316" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowE)"/>
+  <path id="upload" data-graph-role="edge" data-edge-id="upload" data-source="engine" data-target="push" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.078" data-bridges="" d="M 960,190 L 980,190 L 980,550 L 810,550" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="download" data-graph-role="edge" data-edge-id="download" data-source="changes" data-target="localdb" data-edge-kind="flow" data-topic-id="" data-flow="read" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 420,520 L 420,370" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowC)"/>
+  <path id="commit" data-graph-role="edge" data-edge-id="commit" data-source="push" data-target="serverdb" data-edge-kind="flow" data-topic-id="" data-flow="write" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 710,580 L 710,630" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowB)"/>
+  <path id="feed" data-graph-role="edge" data-edge-id="feed" data-source="serverdb" data-target="changes" data-edge-kind="flow" data-topic-id="" data-flow="read" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="1" data-route-stretch="1.0" data-bridges="" d="M 600,670 L 420,670 L 420,580" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowC)"/>
+  <path id="token" data-graph-role="edge" data-edge-id="token" data-source="auth" data-target="serverdb" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="2" data-route-stretch="1.054" data-bridges="" d="M 170,580 L 170,728 L 710,728 L 710,710" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <g id="node-ui" data-graph-role="node" data-node-id="ui" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="60,160,270,220">
+  <rect x="60.0" y="160.0" width="210.0" height="60.0" rx="10.0" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="Flutter UI" data-text-max-width="186.0" x="165.0" y="190.0" text-anchor="middle" class="node-title" font-size="18">Flutter UI</text>
+  <text data-text-role="subtitle" data-full-text="Riverpod screens" data-text-max-width="186.0" x="165.0" y="212.0" text-anchor="middle" class="node-sub" font-size="12">Riverpod screens</text>
+  </g>
+  <g id="node-repo" data-graph-role="node" data-node-id="repo" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="330,160,510,220">
+  <rect x="330.0" y="160.0" width="180.0" height="60.0" rx="10.0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="Repository" data-text-max-width="156.0" x="420.0" y="190.0" text-anchor="middle" class="node-title" font-size="18">Repository</text>
+  <text data-text-role="subtitle" data-full-text="local-first writes" data-text-max-width="156.0" x="420.0" y="212.0" text-anchor="middle" class="node-sub" font-size="12">local-first writes</text>
+  </g>
+  <g id="node-engine" data-graph-role="node" data-node-id="engine" data-semantic-role="double_rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="760,160,960,220">
+  <rect x="760.0" y="160.0" width="200.0" height="60.0" rx="10.0" fill="#faf5ff" stroke="#8b5cf6" stroke-width="2.0"/>
+  <rect x="766.0" y="166.0" width="188.0" height="48.0" rx="7.0" fill="none" stroke="#8b5cf6" stroke-width="1.2" opacity="0.65"/>
+  <text data-text-role="title" data-full-text="SyncEngine" data-text-max-width="168.0" x="860.0" y="190.0" text-anchor="middle" class="node-title" font-size="18">SyncEngine</text>
+  <text data-text-role="subtitle" data-full-text="batch push · pull · rebase" data-text-max-width="168.0" x="860.0" y="212.0" text-anchor="middle" class="node-sub" font-size="11.55">batch push · pull · rebase</text>
+  </g>
+  <g id="node-localdb" data-graph-role="node" data-node-id="localdb" data-semantic-role="cylinder" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="300,300,540,370">
+  <ellipse cx="420.0" cy="308.75" rx="120.0" ry="8.75" fill="#ecfdf5" stroke="#10b981" stroke-width="2.2"/>
+  <rect x="300.0" y="308.75" width="240.0" height="52.5" fill="#ecfdf5" stroke="#10b981" stroke-width="2.2"/>
+  <ellipse cx="420.0" cy="361.25" rx="120.0" ry="8.75" fill="#ecfdf5" stroke="#10b981" stroke-width="2.2"/>
+  <ellipse cx="420.0" cy="326.6" rx="120.0" ry="8.75" fill="none" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.2"/>
+  <ellipse cx="420.0" cy="342.0" rx="120.0" ry="8.75" fill="none" stroke="#10b981" stroke-opacity="0.25" stroke-width="1.2"/>
+  <text data-text-role="title" data-full-text="Local SQLite" data-text-max-width="216.0" x="420.0" y="329.0" text-anchor="middle" class="node-title" font-size="18">Local SQLite</text>
+  <text data-text-role="subtitle" data-full-text="customers · services · jobs" data-text-max-width="216.0" x="420.0" y="353.0" text-anchor="middle" class="node-sub" font-size="12">customers · services · jobs</text>
+  </g>
+  <g id="node-outbox" data-graph-role="node" data-node-id="outbox" data-semantic-role="cylinder" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="620,300,820,370">
+  <ellipse cx="720.0" cy="308.75" rx="100.0" ry="8.75" fill="#fff7ed" stroke="#f97316" stroke-width="2.2"/>
+  <rect x="620.0" y="308.75" width="200.0" height="52.5" fill="#fff7ed" stroke="#f97316" stroke-width="2.2"/>
+  <ellipse cx="720.0" cy="361.25" rx="100.0" ry="8.75" fill="#fff7ed" stroke="#f97316" stroke-width="2.2"/>
+  <ellipse cx="720.0" cy="326.6" rx="100.0" ry="8.75" fill="none" stroke="#f97316" stroke-opacity="0.45" stroke-width="1.2"/>
+  <ellipse cx="720.0" cy="342.0" rx="100.0" ry="8.75" fill="none" stroke="#f97316" stroke-opacity="0.25" stroke-width="1.2"/>
+  <text data-text-role="title" data-full-text="Outbox" data-text-max-width="176.0" x="720.0" y="329.0" text-anchor="middle" class="node-title" font-size="18">Outbox</text>
+  <text data-text-role="subtitle" data-full-text="pending mutations" data-text-max-width="176.0" x="720.0" y="353.0" text-anchor="middle" class="node-sub" font-size="12">pending mutations</text>
+  </g>
+  <g id="node-push" data-graph-role="node" data-node-id="push" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="610,520,810,580">
+  <rect x="610.0" y="520.0" width="200.0" height="60.0" rx="10.0" fill="#faf5ff" stroke="#8b5cf6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="POST /sync/push" data-text-max-width="176.0" x="710.0" y="550.0" text-anchor="middle" class="node-title" font-size="18">POST /sync/push</text>
+  <text data-text-role="subtitle" data-full-text="idempotent · LWW" data-text-max-width="176.0" x="710.0" y="572.0" text-anchor="middle" class="node-sub" font-size="12">idempotent · LWW</text>
+  </g>
+  <g id="node-changes" data-graph-role="node" data-node-id="changes" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="320,520,520,580">
+  <rect x="320.0" y="520.0" width="200.0" height="60.0" rx="10.0" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="GET /sync/changes" data-text-max-width="176.0" x="420.0" y="550.0" text-anchor="middle" class="node-title" font-size="16.9">GET /sync/changes</text>
+  <text data-text-role="subtitle" data-full-text="seq cursor · tombstones" data-text-max-width="176.0" x="420.0" y="572.0" text-anchor="middle" class="node-sub" font-size="12">seq cursor · tombstones</text>
+  </g>
+  <g id="node-auth" data-graph-role="node" data-node-id="auth" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="70,520,270,580">
+  <rect x="70.0" y="520.0" width="200.0" height="60.0" rx="10.0" fill="#fef2f2" stroke="#ef4444" stroke-width="1.8"/>
+  <text data-text-role="title" data-full-text="Auth" data-text-max-width="176.0" x="170.0" y="550.0" text-anchor="middle" class="node-title" font-size="18">Auth</text>
+  <text data-text-role="subtitle" data-full-text="JWT · login throttle" data-text-max-width="176.0" x="170.0" y="572.0" text-anchor="middle" class="node-sub" font-size="12">JWT · login throttle</text>
+  </g>
+  <g id="node-serverdb" data-graph-role="node" data-node-id="serverdb" data-semantic-role="cylinder" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="600,630,820,710">
+  <ellipse cx="710.0" cy="640.0" rx="110.0" ry="10.0" fill="#ecfdf5" stroke="#10b981" stroke-width="2.2"/>
+  <rect x="600.0" y="640.0" width="220.0" height="60.0" fill="#ecfdf5" stroke="#10b981" stroke-width="2.2"/>
+  <ellipse cx="710.0" cy="700.0" rx="110.0" ry="10.0" fill="#ecfdf5" stroke="#10b981" stroke-width="2.2"/>
+  <ellipse cx="710.0" cy="660.4" rx="110.0" ry="10.0" fill="none" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.2"/>
+  <ellipse cx="710.0" cy="678.0" rx="110.0" ry="10.0" fill="none" stroke="#10b981" stroke-opacity="0.25" stroke-width="1.2"/>
+  <text data-text-role="title" data-full-text="SQL database" data-text-max-width="196.0" x="710.0" y="664.0" text-anchor="middle" class="node-title" font-size="18">SQL database</text>
+  <text data-text-role="subtitle" data-full-text="SQLAlchemy 2 · Alembic" data-text-max-width="196.0" x="710.0" y="688.0" text-anchor="middle" class="node-sub" font-size="12">SQLAlchemy 2 · Alembic</text>
+  </g>
+  <g id="edit-label" data-graph-role="label" data-owner="edit" data-graph-bounds="280.64,159,319.36,179">
+  <rect x="280.64" y="159.0" width="38.72" height="20" rx="6" fill="#ffffff" opacity="0.94"/>
+  <text x="300.0" y="173.0" text-anchor="middle" class="arrow-label">edit</text>
+  </g>
+  <g id="write-label" data-graph-role="label" data-owner="write" data-graph-bounds="304.36,246,417,266">
+  <rect x="304.36" y="246.0" width="112.64000000000001" height="20" rx="6" fill="#ffffff" opacity="0.94"/>
+  <text x="360.68" y="260.0" text-anchor="middle" class="arrow-label">one transaction</text>
+  </g>
+  <g id="enqueue-label" data-graph-role="label" data-owner="enqueue" data-graph-bounds="583.64,159,646.36,179">
+  <rect x="583.64" y="159.0" width="62.72" height="20" rx="6" fill="#ffffff" opacity="0.94"/>
+  <text x="615.0" y="173.0" text-anchor="middle" class="arrow-label">enqueue</text>
+  </g>
+  <g id="drain-label" data-graph-role="label" data-owner="drain" data-graph-bounds="811.32,263.5,857,283.5">
+  <rect x="811.32" y="263.5" width="45.67999999999999" height="20" rx="6" fill="#ffffff" opacity="0.94"/>
+  <text x="834.16" y="277.5" text-anchor="middle" class="arrow-label">drain</text>
+  </g>
+  <g id="upload-label" data-graph-role="label" data-owner="upload" data-graph-bounds="896.04,356,977,376">
+  <rect x="896.04" y="356.0" width="80.96000000000001" height="20" rx="6" fill="#ffffff" opacity="0.94"/>
+  <text x="936.52" y="370.0" text-anchor="middle" class="arrow-label">push batch</text>
+  </g>
+  <g id="download-label" data-graph-role="label" data-owner="download" data-graph-bounds="334.12,431,417,451">
+  <rect x="334.12" y="431.0" width="82.88" height="20" rx="6" fill="#ffffff" opacity="0.94"/>
+  <text x="375.56" y="445.0" text-anchor="middle" class="arrow-label">pull + apply</text>
+  </g>
+  <g id="commit-label" data-graph-role="label" data-owner="commit" data-graph-bounds="617.88,591,707,611">
+  <rect x="617.88" y="591.0" width="89.12" height="20" rx="6" fill="#ffffff" opacity="0.94"/>
+  <text x="662.44" y="605.0" text-anchor="middle" class="arrow-label">commit + seq</text>
+  </g>
+  <g id="feed-label" data-graph-role="label" data-owner="feed" data-graph-bounds="460.64,639,559.36,659">
+  <rect x="460.64" y="639.0" width="98.72" height="20" rx="6" fill="#ffffff" opacity="0.94"/>
+  <text x="510.0" y="653.0" text-anchor="middle" class="arrow-label">changes since</text>
+  </g>
+  <g id="token-label" data-graph-role="label" data-owner="token" data-graph-bounds="415.6,697,464.4,717">
+  <rect x="415.6" y="697.0" width="48.8" height="20" rx="6" fill="#ffffff" opacity="0.94"/>
+  <text x="440.0" y="711.0" text-anchor="middle" class="arrow-label">users</text>
+  </g>
+  <g id="legend" data-graph-role="legend">
+    <rect id="legend-zone" data-graph-role="reserved" data-reserved-kind="legend" x="38" y="756" width="497.2" height="46" rx="10" fill="none" stroke="none"/>
+    <line data-graph-role="decoration" x1="48.0" y1="770.0" x2="78.0" y2="770.0" stroke="#7c3aed" stroke-width="2.4" marker-end="url(#arrowA)"/>
+    <text data-graph-role="decoration" x="88.0" y="774.0" class="legend">request</text>
+    <line data-graph-role="decoration" x1="164.72" y1="770.0" x2="194.72" y2="770.0" stroke="#10b981" stroke-width="2.4" marker-end="url(#arrowB)"/>
+    <text data-graph-role="decoration" x="204.72" y="774.0" class="legend">write</text>
+    <line data-graph-role="decoration" x1="264.4" y1="770.0" x2="294.4" y2="770.0" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrowC)"/>
+    <text data-graph-role="decoration" x="304.4" y="774.0" class="legend">read / pull</text>
+    <line data-graph-role="decoration" x1="397.43999999999994" y1="770.0" x2="427.43999999999994" y2="770.0" stroke="#f97316" stroke-width="2.4" marker-end="url(#arrowE)"/>
+    <text data-graph-role="decoration" x="437.43999999999994" y="774.0" class="legend">outbox drain</text>
+  </g>
+  <g id="footer" data-graph-role="reserved" data-graph-bounds="48,818,468,834">
+  <text x="48.0" y="830.0" class="footnote">Diagram made with fireworks-tech-graph (Style 1 · Flat Icon)</text>
+  </g>
+</svg>
