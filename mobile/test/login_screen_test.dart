@@ -100,6 +100,34 @@ void main() {
     expect(env.store.token, isNull);
   });
 
+  testWidgets('throttled sign-in shows how long to wait', (tester) async {
+    final env = TestEnv(token: null);
+    await tester.pumpWidget(
+      loginApp(
+        env,
+        client: MockClient(
+          (_) async => http.Response(
+            '{"detail":"Too many failed sign-in attempts. Try again later."}',
+            429,
+            headers: {'retry-after': '840'},
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('email')),
+      'a@example.com',
+    );
+    await tester.enterText(find.byKey(const ValueKey('password')), 'secret123');
+    await tester.tap(find.byKey(const ValueKey('submit')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Too many failed sign-in attempts. Try again in 14 minutes.'),
+      findsOneWidget,
+    );
+    expect(env.store.token, isNull);
+  });
+
   testWidgets('unreachable server shows a connection message', (tester) async {
     final env = TestEnv(token: null);
     await tester.pumpWidget(

@@ -66,3 +66,17 @@ String? validateRequired(String? v, [String label = 'This field']) =>
 
 /// Offset of the device's local zone at [t].
 Duration localOffset(DateTime t) => t.toLocal().timeZoneOffset;
+
+/// Message for a sign-in the server throttled (HTTP 429), using its
+/// Retry-After wait when it sent one.
+String throttledMessage(Duration? wait) {
+  const lead = 'Too many failed sign-in attempts.';
+  if (wait == null) return '$lead Try again later.';
+  final seconds = wait.inSeconds;
+  if (seconds < 60) {
+    final s = seconds < 1 ? 1 : seconds;
+    return '$lead Try again in $s second${s == 1 ? '' : 's'}.';
+  }
+  final minutes = (seconds + 59) ~/ 60; // round up: never promise too early
+  return '$lead Try again in $minutes minute${minutes == 1 ? '' : 's'}.';
+}

@@ -13,6 +13,12 @@ class Settings(BaseSettings):
     access_token_minutes: int = 60
     default_page_size: int = 20
     max_page_size: int = 100
+    # Failed-login throttling (see app/ratelimit.py). Failures inside the window
+    # beyond the limit get 429 with Retry-After until the oldest one expires.
+    login_throttle_enabled: bool = True
+    login_max_failures_per_account: int = 5
+    login_max_failures_per_ip: int = 20
+    login_window_seconds: int = 900
 
 
 @lru_cache

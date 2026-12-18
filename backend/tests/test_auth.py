@@ -48,13 +48,13 @@ def test_protected_routes_need_token(client):
 def test_garbage_and_expired_tokens(client):
     assert client.get("/customers", headers={"Authorization": "Bearer abc.def.ghi"}).status_code == 401
     s = get_settings()
-    expired = jwt.encode({"sub": "x", "exp": int(time.time()) - 10}, s.secret_key, algorithm=s.jwt_algorithm)
+    expired = jwt.encode({"sub": "x", "iat": int(time.time()) - 70, "exp": int(time.time()) - 10}, s.secret_key, algorithm=s.jwt_algorithm)
     assert client.get("/customers", headers={"Authorization": f"Bearer {expired}"}).status_code == 401
 
 
 def test_token_for_missing_user(client):
     s = get_settings()
-    tok = jwt.encode({"sub": "nobody", "exp": int(time.time()) + 60}, s.secret_key, algorithm=s.jwt_algorithm)
+    tok = jwt.encode({"sub": "nobody", "iat": int(time.time()), "exp": int(time.time()) + 60}, s.secret_key, algorithm=s.jwt_algorithm)
     assert client.get("/auth/me", headers={"Authorization": f"Bearer {tok}"}).status_code == 401
 
 

@@ -6,6 +6,18 @@ from app.database import Base, get_db, make_engine
 from app.main import app
 
 
+@pytest.fixture(autouse=True)
+def _fresh_login_limiters():
+    """Failed-login counters live in process memory; start every test clean."""
+    from app.routers.auth import login_limiters
+
+    for limiter in login_limiters():
+        limiter.reset()
+    yield
+    for limiter in login_limiters():
+        limiter.reset()
+
+
 @pytest.fixture()
 def db_session():
     engine = make_engine("sqlite://")

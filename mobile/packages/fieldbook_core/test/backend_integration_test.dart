@@ -14,19 +14,20 @@ void main() {
       ? 'set FIELDBOOK_API_URL to run against a live backend'
       : null;
 
-  late String token;
+  late String token, email;
+  const password = 'integration-pass-1';
   late LocalDb a, b;
   late Repository repoA, repoB;
   late SyncEngine engA, engB;
 
   setUpAll(() async {
     if (url == null) return;
-    final email = 'it${DateTime.now().microsecondsSinceEpoch}@example.com';
+    email = 'it${DateTime.now().microsecondsSinceEpoch}@example.com';
     token = await AuthApi(baseUrl: url).register(
         businessName: 'Integration Co',
         fullName: 'Tester',
         email: email,
-        password: 'integration-pass-1',
+        password: password,
         timezone: 'UTC');
     a = LocalDb.inMemory();
     b = LocalDb.inMemory();
@@ -114,5 +115,24 @@ void main() {
         LocalDb.inMemory(), HttpSyncApi(baseUrl: url!, token: () => 'garbage'));
     final r = await bad.sync();
     expect(r.unauthorized, isTrue);
+  });
+
+  // Runs last: it locks this test account out of password sign-in.
+  test('repeated wrong passwords are throttled with Retry-After', skip: skip,
+      () async {
+    final auth = AuthApi(baseUrl: url!);
+    expect(await auth.login(email, password), isNotEmpty);
+    // The backend default is 5 failures per account per 15 minutes.
+    for (var i = 0; i < 5; i++) {
+      await expectLater(auth.login(email, 'wrong-password-$i'),
+          throwsA(isA<ApiException>().having((e) => e.status, 'status', 401)));
+    }
+    // Even the right password is refused until the window passes.
+    await expectLater(
+        auth.login(email, password),
+        throwsA(isA<ApiException>()
+            .having((e) => e.isRateLimited, 'isRateLimited', isTrue)
+            .having(
+                (e) => e.retryAfter?.inSeconds, 'retryAfter', greaterThan(0))));
   });
 }

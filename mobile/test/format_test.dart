@@ -52,4 +52,17 @@ void main() {
     expect(validateRequired('  ', 'Name'), 'Name is required');
     expect(validateRequired('x'), isNull);
   });
+  test('throttledMessage rounds the wait up and handles no header', () {
+    const lead = 'Too many failed sign-in attempts.';
+    expect(throttledMessage(null), '$lead Try again later.');
+    expect(throttledMessage(Duration.zero), '$lead Try again in 1 second.');
+    expect(throttledMessage(const Duration(seconds: 30)),
+        '$lead Try again in 30 seconds.');
+    expect(throttledMessage(const Duration(seconds: 60)),
+        '$lead Try again in 1 minute.');
+    expect(throttledMessage(const Duration(seconds: 61)),
+        '$lead Try again in 2 minutes.');
+    expect(throttledMessage(const Duration(minutes: 15)),
+        '$lead Try again in 15 minutes.');
+  });
 }

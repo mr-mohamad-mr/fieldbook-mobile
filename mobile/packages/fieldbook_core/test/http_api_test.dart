@@ -197,6 +197,50 @@ void main() {
           throwsA(isA<ApiException>().having((e) => e.status, 'status', 422)));
     });
 
+    test('throttled sign-in exposes 429 and the Retry-After wait', () async {
+      final a = AuthApi(
+          baseUrl: 'https://x',
+          client: MockClient((_) async => http.Response(
+                  jsonEncode({
+                    'detail':
+                        'Too many failed sign-in attempts. Try again later.'
+                  }),
+                  429,
+                  headers: {
+                    'content-type': 'application/json',
+                    'retry-after': '120'
+                  })));
+      await expectLater(
+          a.login('a@example.com', 'x'),
+          throwsA(isA<ApiException>()
+              .having((e) => e.isRateLimited, 'isRateLimited', isTrue)
+              .having((e) => e.retryAfter, 'retryAfter',
+                  const Duration(seconds: 120))
+              .having((e) => e.message, 'message',
+                  'Too many failed sign-in attempts. Try again later.')));
+    });
+
+    test('other errors carry no retryAfter', () async {
+      final a = AuthApi(
+          baseUrl: 'https://x',
+          client: MockClient((_) async =>
+              json(401, {'detail': 'Incorrect email or password'})));
+      await expectLater(
+          a.login('a@example.com', 'x'),
+          throwsA(isA<ApiException>()
+              .having((e) => e.isRateLimited, 'isRateLimited', isFalse)
+              .having((e) => e.retryAfter, 'retryAfter', isNull)));
+    });
+
+    test('parseRetryAfter accepts delta-seconds only', () {
+      expect(parseRetryAfter('0'), Duration.zero);
+      expect(parseRetryAfter(' 45 '), const Duration(seconds: 45));
+      expect(parseRetryAfter(null), isNull);
+      expect(parseRetryAfter('-3'), isNull);
+      expect(parseRetryAfter('soon'), isNull);
+      expect(parseRetryAfter('Wed, 21 Oct 2015 07:28:00 GMT'), isNull);
+    });
+
     test('network failures are NetworkError', () async {
       final a = AuthApi(
           baseUrl: 'https://x',

@@ -33,9 +33,16 @@ class ServerError implements Exception {
 }
 
 class ApiException implements Exception {
-  ApiException(this.status, this.message);
+  ApiException(this.status, this.message, {this.retryAfter});
   final int status;
   final String message;
+
+  /// How long the server asked us to wait (HTTP 429 `Retry-After`, in seconds).
+  /// Null when the server gave no usable value.
+  final Duration? retryAfter;
+
+  /// The server is throttling failed sign-ins for this account or device.
+  bool get isRateLimited => status == 429;
   @override
   String toString() => message;
 }
@@ -252,6 +259,16 @@ class AuthApi {
       final d = (jsonDecode(r.body) as Map)['detail'];
       if (d is String) msg = d;
     } catch (_) {}
-    throw ApiException(r.statusCode, msg);
+    throw ApiException(r.statusCode, msg,
+        retryAfter: parseRetryAfter(r.headers['retry-after']));
   }
+}
+
+/// Parses a `Retry-After` header given in delta-seconds. HTTP-date values and
+/// anything malformed or negative return null rather than a guess.
+Duration? parseRetryAfter(String? header) {
+  if (header == null) return null;
+  final seconds = int.tryParse(header.trim());
+  if (seconds == null || seconds < 0) return null;
+  return Duration(seconds: seconds);
 }

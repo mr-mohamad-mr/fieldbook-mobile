@@ -31,7 +31,7 @@ def test_tampered_token_rejected():
 
 def test_expired_token_rejected():
     s = get_settings()
-    tok = jwt.encode({"sub": "u", "exp": int(time.time()) - 5}, s.secret_key, algorithm=s.jwt_algorithm)
+    tok = jwt.encode({"sub": "u", "iat": int(time.time()) - 65, "exp": int(time.time()) - 5}, s.secret_key, algorithm=s.jwt_algorithm)
     with pytest.raises(jwt.ExpiredSignatureError):
         decode_token(tok)
 

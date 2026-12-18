@@ -58,7 +58,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref.read(sessionProvider.notifier).signIn(token);
       ref.read(syncControllerProvider.notifier).sync();
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(
+        () => _error = e.isRateLimited
+            ? throttledMessage(e.retryAfter)
+            : e.message,
+      );
     } on NetworkError {
       setState(
         () => _error =

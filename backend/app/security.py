@@ -10,6 +10,12 @@ def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
+# A real bcrypt hash of a random throwaway value. Logins for unknown emails are
+# checked against it so they cost the same bcrypt work as a real account and the
+# response time does not reveal which emails are registered.
+DUMMY_PASSWORD_HASH = bcrypt.hashpw(b"fieldbook-no-such-user", bcrypt.gensalt()).decode()
+
+
 def verify_password(password: str, hashed: str) -> bool:
     try:
         return bcrypt.checkpw(password.encode(), hashed.encode())
@@ -31,4 +37,11 @@ def create_access_token(user_id: str, business_id: str) -> str:
 
 def decode_token(token: str) -> dict:
     s = get_settings()
-    return jwt.decode(token, s.secret_key, algorithms=[s.jwt_algorithm])
+    # Every token we issue carries these claims; refuse any token that lacks one
+    # (a token without "exp" would otherwise never expire).
+    return jwt.decode(
+        token,
+        s.secret_key,
+        algorithms=[s.jwt_algorithm],
+        options={"require": ["exp", "iat", "sub"]},
+    )
