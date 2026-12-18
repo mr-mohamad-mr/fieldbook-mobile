@@ -6,6 +6,7 @@
 | 2 | Offline sync engine + calendar conflict check | done | 2026-12-08 | pytest: 181 passed, 0 failed (60 from stage 1 + 121 new) |
 | 3 | Flutter frontend (Riverpod UI + pure-Dart offline core) | done | 2026-12-09 | core: dart test 120 passed + 5 live-backend integration passed (125, 0 failed); backend pytest 181 passed; Flutter app tests written (41) but NOT run: flutter analyze/test pending CI |
 | 4 | Full tests, seed, Docker, README, CI, MIT, publish | done | 2026-12-09 | backend pytest 187 passed (181 + 6 seed); Dart core 125 passed (120 + 5 live-backend); Flutter 41 passed in GitHub Actions; all 4 CI jobs green; published https://github.com/mr-mohamad-mr/fieldbook-mobile |
+| 5 | Upgrade: login throttling + token hardening, CI coverage, architecture diagram, built-with skills | done | 2026-12-18 | backend pytest 211 passed (187 + 24); Dart core 123 unit + 6 live-backend = 129 passed (local and CI); Flutter 43 passed in CI (41 + 2); CI run 50382507161 all 4 jobs green |
 
 ## Stage 1 notes
 - backend/app: config, database, models (UUID ids, version, updated_at, soft delete on all tables), state_machine, security (bcrypt + PyJWT), routers auth/customers/services/jobs.
@@ -37,3 +38,12 @@
 - First CI run found real issues in the unverified Flutter code (unused import, braces lints, duplicate FAB hero tags, test fake server echoing partial records, a test tapping a covered banner); all fixed. `flutter analyze --no-fatal-infos` is used because the newest Flutter emits an SDK deprecation info on material.dart.
 - Docker image built and answered /health in CI (no Docker in the sandbox).
 - Topics set via browser (API app lacks permission); repo created via browser too.
+
+## Stage 5 notes (2026-12-18)
+- Skills (from the agent-skills-index): fireworks-tech-graph (yizhiyanhua-ai/fireworks-tech-graph), fastapi (fastapi/fastapi), python-testing-patterns (wshobson/agents), dart-collect-coverage (dart-lang/skills). Listed in README "Built with skills".
+- Auth: app/ratelimit.py FailureLimiter (sliding window, in-memory, per account 5/15 min + per IP 20/15 min, 429 + Retry-After before bcrypt, success resets account); dummy bcrypt hash for unknown/deleted users; JWT requires exp/iat/sub. Settings FIELDBOOK_LOGIN_*. conftest autouse fixture resets limiters. Integration test locks its own account, so it runs last.
+- Dart core: ApiException.retryAfter / isRateLimited, parseRetryAfter(); app login screen shows throttledMessage().
+- CI: pytest-cov (branch) summary + coverage.xml artifact (backend 97% in CI), core runs `dart run coverage:test_with_coverage` (needs NO_PROXY=127.0.0.1 locally for the VM service), flutter test --coverage; .github/scripts/lcov_summary.py writes tables to the job summary. Concurrency cancel, read-only permissions, pub cache.
+- Diagram: docs/architecture/architecture.{json,svg,png}; rendered with fireworks CLI (check passes); animation is a CSS dash flow added after render (GIF route needs Puppeteer/Chromium, not available in the sandbox).
+- Sandbox: full backend suite exceeds the 120 s shell limit; run it in file batches.
+- Commits: 03e6c84 feat(auth), 1be3948 ci, 8e94931 docs.
