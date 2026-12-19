@@ -15,16 +15,54 @@ class LocalDb {
   }
 
   factory LocalDb.inMemory() => LocalDb._(sqlite3.openInMemory());
-  factory LocalDb.open(String path) => LocalDb._(sqlite3.open(path));
+
+  /// Opens (or creates) the database file at [path] in write-ahead-log mode:
+  /// each commit appends to the log instead of rewriting pages, so the many
+  /// small outbox transactions are cheaper and reads never wait on a write.
+  /// `synchronous` stays at its default (FULL) so a committed outbox entry
+  /// survives a power cut.
+  factory LocalDb.open(String path) {
+    final db = sqlite3.open(path);
+    db.execute('PRAGMA journal_mode = WAL');
+    return LocalDb._(db);
+  }
 
   final Database _db;
-  static const schemaVersion = 1;
+
+  /// Schema history, applied in order by [_migrate]; `PRAGMA user_version`
+  /// records how far a database file has got.
+  ///  1. tables, outbox and conflict log
+  ///  2. index for a customer's jobs (customer detail screen)
+  static const schemaVersion = 2;
 
   void close() => _db.dispose();
+
+  /// The journal mode SQLite is using (`wal` for files, `memory` in memory).
+  String get journalMode =>
+      _db.select('PRAGMA journal_mode').first.values.first as String;
+
+  /// SQLite's plan for [sql], one line per step, for performance tests.
+  List<String> explain(String sql, [List<Object?> params = const []]) => _db
+      .select('EXPLAIN QUERY PLAN $sql', params)
+      .map((r) => r['detail'] as String)
+      .toList();
 
   void _migrate() {
     final v = _db.select('PRAGMA user_version').first.values.first as int;
     if (v >= schemaVersion) return;
+    transaction(() {
+      if (v < 1) _createV1();
+      if (v < 2) {
+        // jobs(customerId:) filters on customer_id and orders by start time;
+        // without this it scanned every job and sorted the matches.
+        _db.execute(
+            'CREATE INDEX jobs_customer_start ON jobs (customer_id, starts_at, id)');
+      }
+      _db.execute('PRAGMA user_version = $schemaVersion');
+    });
+  }
+
+  void _createV1() {
     _db.execute('''
       CREATE TABLE customers (
         id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT, email TEXT,
@@ -48,7 +86,6 @@ class LocalDb {
       CREATE TABLE conflicts (
         id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, entity_id TEXT NOT NULL,
         resolution TEXT NOT NULL, reason TEXT NOT NULL, fields TEXT NOT NULL, created_at TEXT NOT NULL);
-      PRAGMA user_version = $schemaVersion;
     ''');
   }
 
