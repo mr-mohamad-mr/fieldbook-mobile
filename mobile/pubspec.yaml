@@ -1,7 +1,7 @@
 name: fieldbook_mobile
 description: Offline-first booking calendar and job tracker for appointment and field-service businesses.
 publish_to: none
-version: 0.1.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
