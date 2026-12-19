@@ -1,7 +1,27 @@
+# Keep the build context to what the image needs: requirements, alembic, app, entrypoint.
+.git/
+.github/
+.vscode/
+.idea/
+*.md
+Dockerfile*
+.dockerignore
+
+# Local environments, databases and secrets
 .venv/
+venv/
+.env
+.env.*
+*.db
+*.pem
+*.key
+
+# Python and test artefacts
 __pycache__/
 *.pyc
+*.pyo
 .pytest_cache/
-*.db
-.env
+.coverage
+coverage.xml
+htmlcov/
 tests/
