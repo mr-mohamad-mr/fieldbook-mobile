@@ -52,9 +52,13 @@ class SyncMixin:
 
     The sync changes feed pages on it, so clients resume from an integer cursor instead of
     relying on timestamps (which can tie or arrive out of order).
+
+    `seq` only means something within one business, so each table indexes it as
+    (business_id, seq): the feed's `WHERE business_id = ? AND seq > ? ORDER BY seq LIMIT n`
+    is then a single index range scan with no sort (see migration 0003).
     """
 
-    seq: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0", index=True)
+    seq: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
 
 
 class SyncCounter(Base):
@@ -88,6 +92,7 @@ class User(Base, TimestampMixin):
 
 class Customer(Base, TimestampMixin, SyncMixin):
     __tablename__ = "customers"
+    __table_args__ = (Index("ix_customers_business_seq", "business_id", "seq"),)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     business_id: Mapped[str] = mapped_column(ForeignKey("businesses.id"), index=True)
@@ -100,6 +105,7 @@ class Customer(Base, TimestampMixin, SyncMixin):
 
 class Service(Base, TimestampMixin, SyncMixin):
     __tablename__ = "services"
+    __table_args__ = (Index("ix_services_business_seq", "business_id", "seq"),)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     business_id: Mapped[str] = mapped_column(ForeignKey("businesses.id"), index=True)
@@ -111,7 +117,10 @@ class Service(Base, TimestampMixin, SyncMixin):
 
 class Job(Base, TimestampMixin, SyncMixin):
     __tablename__ = "jobs"
-    __table_args__ = (Index("ix_jobs_business_start", "business_id", "starts_at"),)
+    __table_args__ = (
+        Index("ix_jobs_business_start", "business_id", "starts_at"),
+        Index("ix_jobs_business_seq", "business_id", "seq"),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     business_id: Mapped[str] = mapped_column(ForeignKey("businesses.id"), index=True)
