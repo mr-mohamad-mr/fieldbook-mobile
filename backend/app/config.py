@@ -19,6 +19,12 @@ class Settings(BaseSettings):
     login_max_failures_per_account: int = 5
     login_max_failures_per_ip: int = 20
     login_window_seconds: int = 900
+    # Largest request body accepted, in bytes (413 above it). A full sync push of 100
+    # mutations with long notes stays well under the default.
+    max_body_bytes: int = 2 * 1024 * 1024
+    # Serve /docs, /redoc and /openapi.json. Turn off on a public deployment if the
+    # API surface should not be browsable.
+    docs_enabled: bool = True
 
 
 @lru_cache
