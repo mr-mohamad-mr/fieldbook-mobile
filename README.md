@@ -45,7 +45,19 @@ uvicorn app.main:app --reload
 
 Interactive API docs: http://127.0.0.1:8000/docs. Demo login after seeding (local demo only): `demo@fieldbook.example.com` / `demo-password-123`. `python -m app.seed --reset` recreates the demo business.
 
-Settings come from `FIELDBOOK_*` environment variables (or a `.env`): `DATABASE_URL`, `SECRET_KEY` (always override outside local development), `ACCESS_TOKEN_MINUTES`.
+Settings come from `FIELDBOOK_*` environment variables (or a `.env`):
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `FIELDBOOK_DATABASE_URL` | `sqlite:///./fieldbook.db` | SQLAlchemy database URL |
+| `FIELDBOOK_SECRET_KEY` | dev placeholder | JWT signing key; always override outside local development |
+| `FIELDBOOK_ACCESS_TOKEN_MINUTES` | `60` | Access token lifetime |
+| `FIELDBOOK_MAX_BODY_BYTES` | `2097152` (2 MiB) | Largest request body accepted; bigger bodies get `413` |
+| `FIELDBOOK_DOCS_ENABLED` | `true` | Serve `/docs`, `/redoc` and `/openapi.json`; set `false` on a public deployment if the API should not be browsable |
+| `FIELDBOOK_LOGIN_THROTTLE_ENABLED` | `true` | Failed-login throttling on or off |
+| `FIELDBOOK_LOGIN_MAX_FAILURES_PER_ACCOUNT` | `5` | Failures per account inside the window |
+| `FIELDBOOK_LOGIN_MAX_FAILURES_PER_IP` | `20` | Failures per client IP inside the window |
+| `FIELDBOOK_LOGIN_WINDOW_SECONDS` | `900` | Sliding window length |
 
 ### Docker
 
@@ -54,7 +66,7 @@ export FIELDBOOK_SECRET_KEY=$(openssl rand -hex 32)
 FIELDBOOK_SEED_DEMO=1 docker compose up --build
 ```
 
-The container applies migrations on start, optionally loads the demo data, runs as a non-root user and stores SQLite in the `fieldbook-data` volume.
+The image is a two-stage build: dependencies are installed into a virtual environment in a build stage, and the runtime stage copies only that environment and the app. It runs as the fixed non-root user `10001:10001` with the application files read-only to it, applies migrations on start, optionally loads the demo data, reports its state through a Docker health check, sends no `Server` header and stores SQLite in the `fieldbook-data` volume.
 
 ### API overview
 
@@ -71,6 +83,15 @@ The container applies migrations on start, optionally loads the demo data, runs 
 - A cursor ahead of the server returns 409 `cursor_ahead`; the client wipes and resyncs.
 - Each pushed mutation carries an idempotency key; the stored outcome is replayed on retry, and the same key with a different payload is refused.
 - Stale edits (`base_version` behind) are resolved last-write-wins on the client edit time; ties go to the server; edits never resurrect a deleted row. Offline overlaps are accepted but reported.
+
+### API hardening
+
+Checked against the OWASP API Security Top 10:
+
+- **Security headers** on every response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Resource-Policy: same-origin`, `Cache-Control: no-store`, and `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` on everything except the docs pages (which load Swagger UI and ReDoc assets).
+- **Bounded input**: request bodies over `FIELDBOOK_MAX_BODY_BYTES` get `413`; notes and descriptions are capped at 5000 characters, ids at 36, prices fit a 32-bit integer column. Registration rejects unknown IANA time zones and passwords over bcrypt's 72-byte limit with `422` rather than failing later.
+- **Docs can be switched off** with `FIELDBOOK_DOCS_ENABLED=false`.
+- The sync change feed is served by a composite `(business_id, seq)` index per table (migration `0003`), so each pull is one index range scan with no sort, whatever the size of other businesses' data.
 
 ### Sign-in security
 
@@ -95,22 +116,33 @@ On first launch enter your backend URL (an Android emulator reaches the host at 
 
 | Suite | Command | Count |
 |-------|---------|-------|
-| Backend | `cd backend && python -m pytest -q` | 211 |
-| Dart core | `cd mobile/packages/fieldbook_core && dart test` | 123 (+6 live-backend integration with `FIELDBOOK_API_URL`) |
-| Flutter app | `cd mobile && flutter test` | 43 |
+| Backend | `cd backend && python -m pytest -q` | 241 |
+| Dart core | `cd mobile/packages/fieldbook_core && dart test` | 129 (+6 live-backend integration with `FIELDBOOK_API_URL`) |
+| Flutter app | `cd mobile && flutter test` | 55 (including 12 accessibility checks) |
 
 All four CI jobs (backend, Docker, Dart core against a live backend, Flutter analyze and test) run on GitHub Actions. Each test job also measures line coverage and writes a per-file table to the run's summary page, with the raw report (`coverage.xml` / `lcov.info`) attached as an artifact; coverage is reported, not gated. Local equivalents: `python -m pytest --cov=app` and `dart run coverage:test_with_coverage`. The Flutter SDK does not run on the author's ARM development sandbox, so CI is where the Flutter app is verified.
 
 ## Built with skills
 
-Agent skills used as references for this round of work:
+Agent skills used as references while building this, and what each one actually changed:
 
-| Skill | Source | Used for |
-|-------|--------|----------|
-| `fireworks-tech-graph` | [yizhiyanhua-ai/fireworks-tech-graph](https://github.com/yizhiyanhua-ai/fireworks-tech-graph) | Architecture diagram: authored as Fireworks JSON, rendered, `check`ed and exported to PNG with its CLI |
-| `fastapi` | [fastapi/fastapi](https://github.com/fastapi/fastapi) | Route and dependency conventions for the login throttle, documented 429 response |
-| `python-testing-patterns` | [wshobson/agents](https://github.com/wshobson/agents) | Fixture-based isolation (auto-reset limiter), parametrised and fake-clock tests |
+| Skill | Source | What it changed |
+|-------|--------|-----------------|
+| `api-security-review` | [owasp/secure-agent-playbook](https://github.com/owasp/secure-agent-playbook) | OWASP API Top 10 review: security headers and CSP, body size limit, input bounds, bcrypt length check, optional docs |
+| `fastapi` | [fastapi/fastapi](https://github.com/fastapi/fastapi) | Login throttle routes and documented `429`; OpenAPI tags, licence info, `max_body_size`, typed responses |
+| `python-testing-patterns` | [wshobson/agents](https://github.com/wshobson/agents) | Fixture isolation, parametrised and fake-clock tests for the throttle and `tests/test_api_hardening.py` |
+| `sql-optimization-patterns` | [wshobson/agents](https://github.com/wshobson/agents) | Query-plan review of the sync feed; migration `0003` composite `(business_id, seq)` indexes, checked with `EXPLAIN QUERY PLAN` in `tests/test_sync_indexes.py` |
+| `dart-add-unit-test` | [dart-lang/skills](https://github.com/dart-lang/skills) | Local database schema v2 (versioned migrations, customer-jobs index, WAL) and `test/local_db_schema_test.dart` |
 | `dart-collect-coverage` | [dart-lang/skills](https://github.com/dart-lang/skills) | `coverage` dev dependency and `test_with_coverage` LCOV reports in CI |
+| `docker-build-strategies` | [docker/skills](https://github.com/docker/skills) | Two-stage Dockerfile with cached dependency layer, fixed non-root user, OCI labels, exec-form health check |
+| `github-actions-hardening` | [github/awesome-copilot](https://github.com/github/awesome-copilot) | Actions pinned to commit SHAs, `persist-credentials: false`, job timeouts, Docker non-root and header checks |
+| `dependabot` | [github/awesome-copilot](https://github.com/github/awesome-copilot) | `.github/dependabot.yml` for pip, pub, Docker and Actions, grouped weekly updates |
+| `accessibility-compliance` | [wshobson/agents](https://github.com/wshobson/agents) | WCAG fixes in the Flutter app: labels, live regions, a non-swipe delete action, 48 dp targets |
+| `flutter-add-widget-test` | [flutter/agent-plugins](https://github.com/flutter/agent-plugins) | `mobile/test/accessibility_test.dart` (Material tap-target and label guidelines, semantics checks) |
+| `changelog-automation` | [wshobson/agents](https://github.com/wshobson/agents) | [`CHANGELOG.md`](CHANGELOG.md) in Keep a Changelog format and Conventional Commit messages |
+| `fireworks-tech-graph` | [yizhiyanhua-ai/fireworks-tech-graph](https://github.com/yizhiyanhua-ai/fireworks-tech-graph) | Architecture diagram: authored as Fireworks JSON, rendered, `check`ed and exported to PNG with its CLI |
+
+See [`CHANGELOG.md`](CHANGELOG.md) for what changed in each release.
 
 ## Licence
 

@@ -47,3 +47,11 @@
 - Diagram: docs/architecture/architecture.{json,svg,png}; rendered with fireworks CLI (check passes); animation is a CSS dash flow added after render (GIF route needs Puppeteer/Chromium, not available in the sandbox).
 - Sandbox: full backend suite exceeds the 120 s shell limit; run it in file batches.
 - Commits: 03e6c84 feat(auth), 1be3948 ci, 8e94931 docs.
+
+## Stage 6 notes (2026-12-19): skills pass 2, release 1.1.0
+- Skills applied (each changed code, tests or config; full table in README "Built with skills"): api-security-review, fastapi, python-testing-patterns, sql-optimization-patterns, dart-add-unit-test, docker-build-strategies, github-actions-hardening, dependabot, accessibility-compliance, flutter-add-widget-test, changelog-automation.
+- Backend: security headers + CSP middleware, `FIELDBOOK_MAX_BODY_BYTES` (413), `FIELDBOOK_DOCS_ENABLED`, input bounds, IANA time zone and bcrypt 72-byte checks, OpenAPI tags (tests/test_api_hardening.py, 23). Migration 0003 replaces seq-only indexes with (business_id, seq); EXPLAIN QUERY PLAN tests (tests/test_sync_indexes.py, 7).
+- Dart core: LocalDb schema v2 (versioned migrations in one transaction, jobs_customer_start index, WAL for files, explain()) (test/local_db_schema_test.dart, 6).
+- Docker: two-stage build, user 10001:10001, read-only app files, no Server header. CI: SHA-pinned actions, persist-credentials false, timeouts, Docker non-root/health/header checks. Dependabot for pip, pub, docker, actions.
+- Flutter a11y fixes + mobile/test/accessibility_test.dart (12): written here, verified only in CI (no Flutter on this aarch64 sandbox). loginApp helper moved to test_helpers.dart.
+- Local results: pytest 241 (run in file batches), Dart core 129, 135 with a live backend (needs proxy variables unset / NO_PROXY=127.0.0.1). CHANGELOG.md added; versions 1.1.0.
