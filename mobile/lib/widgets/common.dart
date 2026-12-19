@@ -59,28 +59,49 @@ class SyncBanner extends ConsumerWidget {
       color: offline
           ? Colors.orange.shade100
           : Theme.of(context).colorScheme.surfaceContainerHighest,
-      child: InkWell(
-        key: const ValueKey('sync-banner'),
+      // A button to screen readers, and a live region so a change in sync
+      // state ("Offline", "Synced") is announced without moving focus.
+      child: Semantics(
+        key: const ValueKey('sync-banner-semantics'),
+        container: true,
+        button: true,
+        liveRegion: true,
+        label: offline ? 'Offline. $text' : text,
+        hint: 'Sync now',
+        excludeSemantics: true,
         onTap: () => ref.read(syncControllerProvider.notifier).sync(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          child: Row(
-            children: [
-              Icon(
-                offline ? Icons.cloud_off : Icons.cloud_done_outlined,
-                size: 16,
+        child: InkWell(
+          key: const ValueKey('sync-banner'),
+          onTap: () => ref.read(syncControllerProvider.notifier).sync(),
+          // Tall enough to be a comfortable touch target (48 dp).
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: kMinInteractiveDimension,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Row(
+                children: [
+                  Icon(
+                    offline ? Icons.cloud_off : Icons.cloud_done_outlined,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      text,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                  if (sync.syncing)
+                    const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(text, style: Theme.of(context).textTheme.bodySmall),
-              ),
-              if (sync.syncing)
-                const SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-            ],
+            ),
           ),
         ),
       ),
@@ -106,7 +127,14 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 48, color: Theme.of(context).colorScheme.outline),
+          // Decorative: the title says the same thing.
+          ExcludeSemantics(
+            child: Icon(
+              icon,
+              size: 48,
+              color: Theme.of(context).colorScheme.outline,
+            ),
+          ),
           const SizedBox(height: 12),
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           if (hint != null) ...[

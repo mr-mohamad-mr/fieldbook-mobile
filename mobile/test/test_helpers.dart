@@ -1,8 +1,10 @@
 import 'package:fieldbook_core/fieldbook_core.dart';
 import 'package:fieldbook_mobile/app.dart';
+import 'package:fieldbook_mobile/screens/login_screen.dart';
 import 'package:fieldbook_mobile/state/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/testing.dart';
 
 /// Accepts every mutation and echoes it back as the server record. Optionally offline.
 class FakeApi implements SyncApi {
@@ -131,3 +133,15 @@ class TestEnv {
     return j;
   }
 }
+
+/// The login screen alone, optionally with a mocked auth backend.
+Widget loginApp(TestEnv env, {MockClient? client}) => ProviderScope(
+  overrides: [
+    ...env.overrides,
+    if (client != null)
+      authApiProvider.overrideWithValue(
+        AuthApi(baseUrl: 'http://x', client: client),
+      ),
+  ],
+  child: const MaterialApp(home: LoginScreen()),
+);

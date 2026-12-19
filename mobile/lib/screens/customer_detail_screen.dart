@@ -34,6 +34,7 @@ class CustomerDetailScreen extends ConsumerWidget {
         actions: [
           IconButton(
             key: const ValueKey('edit-customer'),
+            tooltip: 'Edit customer',
             icon: const Icon(Icons.edit_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
@@ -43,6 +44,7 @@ class CustomerDetailScreen extends ConsumerWidget {
           ),
           IconButton(
             key: const ValueKey('delete-customer'),
+            tooltip: 'Delete customer',
             icon: const Icon(Icons.delete_outline),
             onPressed: () => _confirmDelete(context, ref, c),
           ),

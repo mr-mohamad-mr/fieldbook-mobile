@@ -158,11 +158,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     if (_error != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          _error!,
-                          key: const ValueKey('login-error'),
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
+                        // Announced as soon as it appears (WCAG 4.1.3 status messages).
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            _error!,
+                            key: const ValueKey('login-error'),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
                           ),
                         ),
                       ),

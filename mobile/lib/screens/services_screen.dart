@@ -36,16 +36,26 @@ class ServicesScreen extends ConsumerWidget {
                     child: const Icon(Icons.delete_outline),
                   ),
                   onDismissed: (_) => ref.write((r) => r.deleteService(s.id)),
-                  child: ListTile(
-                    title: Text(s.name),
-                    subtitle: Text(
-                      [
-                        formatDuration(s.durationMinutes),
-                        formatMoney(s.priceCents),
-                        if (s.pending) 'not synced',
-                      ].join(' · '),
+                  // Swiping is not the only way to delete: screen-reader users
+                  // get a "Delete" action on the row (WCAG 2.5.1).
+                  child: Semantics(
+                    key: ValueKey('service-actions-${s.id}'),
+                    container: true,
+                    customSemanticsActions: {
+                      CustomSemanticsAction(label: 'Delete ${s.name}'): () =>
+                          ref.write((r) => r.deleteService(s.id)),
+                    },
+                    child: ListTile(
+                      title: Text(s.name),
+                      subtitle: Text(
+                        [
+                          formatDuration(s.durationMinutes),
+                          formatMoney(s.priceCents),
+                          if (s.pending) 'not synced',
+                        ].join(' · '),
+                      ),
+                      onTap: () => _edit(context, ref, s),
                     ),
-                    onTap: () => _edit(context, ref, s),
                   ),
                 );
               },

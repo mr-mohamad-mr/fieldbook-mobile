@@ -61,6 +61,7 @@ class CalendarScreen extends ConsumerWidget {
               children: [
                 IconButton(
                   key: const ValueKey('prev-day'),
+                  tooltip: 'Previous day',
                   icon: const Icon(Icons.chevron_left),
                   onPressed: () =>
                       ref.read(selectedDayProvider.notifier).shift(-1),
@@ -82,12 +83,15 @@ class CalendarScreen extends ConsumerWidget {
                     child: Text(
                       formatDayLong(day),
                       key: const ValueKey('day-title'),
+                      // Screen readers hear what the button does, not just a date.
+                      semanticsLabel: '${formatDayLong(day)}, choose a day',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
                 ),
                 IconButton(
                   key: const ValueKey('next-day'),
+                  tooltip: 'Next day',
                   icon: const Icon(Icons.chevron_right),
                   onPressed: () =>
                       ref.read(selectedDayProvider.notifier).shift(1),
@@ -121,20 +125,26 @@ class CalendarScreen extends ConsumerWidget {
                       final s = services[j.serviceId];
                       return ListTile(
                         key: ValueKey('job-${j.id}'),
-                        leading: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              formatTime(j.startsAt.toLocal()),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
+                        // Two stacked times read as one phrase: "09:00 to 10:30".
+                        leading: Semantics(
+                          label:
+                              '${formatTime(j.startsAt.toLocal())} to ${formatTime(j.endsAt.toLocal())}',
+                          excludeSemantics: true,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                formatTime(j.startsAt.toLocal()),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
-                            Text(
-                              formatTime(j.endsAt.toLocal()),
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
+                              Text(
+                                formatTime(j.endsAt.toLocal()),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
                         ),
                         title: Text(
                           j.title?.isNotEmpty == true

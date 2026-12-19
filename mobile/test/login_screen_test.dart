@@ -1,24 +1,9 @@
-import 'package:fieldbook_core/fieldbook_core.dart';
-import 'package:fieldbook_mobile/screens/login_screen.dart';
-import 'package:fieldbook_mobile/state/providers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'test_helpers.dart';
-
-Widget loginApp(TestEnv env, {MockClient? client}) => ProviderScope(
-  overrides: [
-    ...env.overrides,
-    if (client != null)
-      authApiProvider.overrideWithValue(
-        AuthApi(baseUrl: 'http://x', client: client),
-      ),
-  ],
-  child: const MaterialApp(home: LoginScreen()),
-);
 
 void main() {
   testWidgets('empty submit shows required errors and does not call the API', (
