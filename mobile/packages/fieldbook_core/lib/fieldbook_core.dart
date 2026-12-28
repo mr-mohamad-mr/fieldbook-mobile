@@ -1,4 +1,3 @@
-library fieldbook_core;
 
 export 'src/models.dart';
 export 'src/status.dart';
