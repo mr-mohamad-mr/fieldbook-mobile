@@ -98,7 +98,7 @@ void main() {
     addTearDown(c.dispose);
     final api = _Unauthorized();
     final c2 = ProviderContainer(
-      overrides: [...env.overrides, syncApiProvider.overrideWithValue(api)],
+      overrides: env.overridesWith(syncApi: api),
     );
     addTearDown(c2.dispose);
     await c2.read(syncControllerProvider.notifier).sync();

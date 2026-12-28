@@ -4,6 +4,7 @@ import 'package:fieldbook_mobile/screens/login_screen.dart';
 import 'package:fieldbook_mobile/state/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:http/testing.dart';
 
 /// Accepts every mutation and echoes it back as the server record. Optionally offline.
@@ -85,10 +86,17 @@ class TestEnv {
   final FakeApi api;
   final MemorySessionStore store;
 
-  List<Override> get overrides => [
+  List<Override> get overrides => overridesWith();
+
+  /// The standard overrides, optionally swapping in another [SyncApi].
+  ///
+  /// Riverpod 3 rejects a provider overridden twice in one container, so a
+  /// test that needs a different API passes it here instead of appending a
+  /// second `syncApiProvider` override.
+  List<Override> overridesWith({SyncApi? syncApi}) => [
     dbProvider.overrideWithValue(db),
     sessionStoreProvider.overrideWithValue(store),
-    syncApiProvider.overrideWithValue(api),
+    syncApiProvider.overrideWithValue(syncApi ?? api),
     syncIntervalProvider.overrideWithValue(null),
   ];
 
