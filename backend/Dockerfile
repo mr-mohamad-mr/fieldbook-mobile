@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- build: dependencies in a virtual environment, cached apart from the source
-FROM python:3.12-slim-bookworm AS build
+FROM python:3.15-slim-bookworm AS build
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
@@ -10,7 +10,7 @@ RUN --mount=type=bind,source=requirements.txt,target=/tmp/requirements.txt \
     pip install --no-compile -r /tmp/requirements.txt
 
 # ---- runtime: the venv plus the app, no build cache, non-root
-FROM python:3.12-slim-bookworm AS runtime
+FROM python:3.15-slim-bookworm AS runtime
 
 LABEL org.opencontainers.image.title="FieldBook API" \
       org.opencontainers.image.description="FastAPI backend for FieldBook Mobile: offline-first bookings and field-service jobs" \
