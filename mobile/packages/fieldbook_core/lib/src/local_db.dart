@@ -35,7 +35,7 @@ class LocalDb {
   ///  2. index for a customer's jobs (customer detail screen)
   static const schemaVersion = 2;
 
-  void close() => _db.dispose();
+  void close() => _db.close();
 
   /// The journal mode SQLite is using (`wal` for files, `memory` in memory).
   String get journalMode =>

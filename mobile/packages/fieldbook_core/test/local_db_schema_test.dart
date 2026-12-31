@@ -19,7 +19,7 @@ int _userVersion(String path) {
   try {
     return raw.select('PRAGMA user_version').first.values.first as int;
   } finally {
-    raw.dispose();
+    raw.close();
   }
 }
 
@@ -47,7 +47,7 @@ void main() {
       final raw = sqlite3.open(path);
       raw.execute('DROP INDEX jobs_customer_start');
       raw.execute('PRAGMA user_version = 1');
-      raw.dispose();
+      raw.close();
 
       final upgraded = LocalDb.open(path);
       addTearDown(upgraded.close);
